@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Glassmorphism 3D Flip Card</title>
+    <style>
+        /* --- Design Tokens & Variables --- */
+        :root {
+            --bg-dark: #07080d;
+            --card-w: 360px;
+            --card-h: 500px;
+            --radius-outer: 24px;
+            --radius-inner: 20px;
+            
+            /* Glassmorphism Configuration */
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-blur: blur(20px);
+            
+            /* Typography Colors */
+            --text-heading: #ffffff;
+            --text-body: rgba(255, 255, 255, 0.65);
+            --text-muted: rgba(255, 255, 255, 0.4);
+            
+            /* Cinematic Lights & Accents */
+            --neon-glow-1: #ff3b30;
+            --neon-glow-2: #ff9500;
+            --neon-glow-3: #007aff;
+            --neon-glow-4: #ff2d55;
+            
+            /* Timing Functions */
+            --transition-fluid: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* --- Global Reset & Environment --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* --- Ambient Floating Blobs --- */
+        .ambient-light-container {
+            position: absolute;
+            width: 100vw;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            mix-blend-mode: screen;
+            filter: blur(140px);
+            opacity: 0.45;
+            animation: float-ambient 24s infinite alternate ease-in-out;
+        }
+
+        .blob-orange {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255,149,0,0.4) 0%, rgba(255,149,0,0) 70%);
+            top: -10%;
+            left: -10%;
+        }
+
+        .blob-red {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(255,59,48,0.35) 0%, rgba(255,59,48,0) 70%);
+            bottom: -15%;
+            right: -10%;
+            animation-delay: -6s;
+        }
+
+        @keyframes float-ambient {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(80px, 40px) scale(1.15); }
+            100% { transform: translate(-40px, -60px) scale(0.9); }
+        }
+
+        /* --- Card Architecture (3D Ecosystem) --- */
+        .card-perspective-wrapper {
+            position: relative;
+            width: var(--card-w);
+            height: var(--card-h);
+            z-index: 10;
+            outline: none;
+        }
+
+        .card-inner-engine {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.85s var(--transition-fluid);
+            border-radius: var(--radius-outer);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4),
+                        0 0 100px rgba(255, 255, 255, 0.01);
+        }
+
+        /* Hover Actions */
+        .card-perspective-wrapper:hover .card-inner-engine,
+        .card-perspective-wrapper:focus-within .card-inner-engine,
+        .card-inner-engine.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: var(--radius-outer);
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
+
+        /* --- Front Face Structural Details --- */
+        .card-front {
+            background: linear-gradient(135deg, rgba(15, 17, 26, 0.7) 0%, rgba(10, 11, 16, 0.5) 100%);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            transform: rotateY(0deg);
+            padding: 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 2;
+        }
+
+        /* Badge Layer */
+        .badge-row {
+            display: flex;
+            align-items: center;
+        }
+
+        .premium-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 6px 14px;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: #ffffff;
+            text-transform: uppercase;
+        }
+
+        .badge-pulse-dot {
+            width: 6px;
+            height: 6px;
+            background-color: #34c759;
+            border-radius: 50%;
+            box-shadow: 0 0 12px #34c759;
+        }
+
+        /* Content Layout */
+        .content-block {
+            margin-top: 40px;
+            flex-grow: 1;
+        }
+
+        .card-title {
+            color: var(--text-heading);
+            font-size: 1.85rem;
+            font-weight: 700;
+            line-height: 1.25;
+            letter-spacing: -0.02em;
+            margin-bottom: 14px;
+            background: linear-gradient(to bottom, #ffffff 40%, rgba(255,255,255,0.7));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-description {
+            color: var(--text-body);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        /* Footer Element */
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 24px;
+        }
+
+        .meta-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .meta-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .meta-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-heading);
+        }
+
+        .action-trigger {
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        .action-trigger:hover {
+            transform: scale(1.03);
+            opacity: 0.95;
+        }
+
+        /* --- Back Face Structural Details --- */
+        .card-back {
+            transform: rotateY(180deg);
+            background: #0d0f17;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* The Continuous Active Rotating Neon Border Engine */
+        .card-back::before {
+            content: '';
+            position: absolute;
+            width: 160%;
+            height: 160%;
+            background: conic-gradient(
+                from 0deg,
+                var(--neon-glow-1),
+                var(--neon-glow-2),
+                var(--neon-glow-3),
+                var(--neon-glow-4),
+                var(--neon-glow-1)
+            );
+            animation: rotate-neon 5s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes rotate-neon {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Back Panel Mask layer to secure glass visibility limits */
+        .card-back-mask {
+            position: absolute;
+            inset: 3px; /* Simulates the ultra-thin neon border wall width */
+            border-radius: calc(var(--radius-outer) - 3px);
+            background: linear-gradient(135deg, rgba(14, 16, 24, 0.95) 0%, rgba(8, 9, 13, 0.98) 100%);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 32px;
+        }
+
+        /* Central Interaction Core */
+        .interaction-core {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            text-align: center;
+            animation: pulse-y 3.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-y {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .icon-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 30px rgba(0, 122, 255, 0.15);
+        }
+
+        .icon-circle svg {
+            width: 32px;
+            height: 32px;
+            stroke: #ffffff;
+            stroke-width: 1.5;
+            fill: none;
+        }
+
+        .interaction-text {
+            color: #ffffff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+
+        /* --- Responsive Viewport Optimization --- */
+        @media (max-width: 480px) {
+            :root {
+                --card-w: 310px;
+                --card-h: 460px;
+                --radius-outer: 20px;
+            }
+            .card-front {
+                padding: 28px;
+            }
+            .card-title {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-light-container">
+        <div class="blob blob-orange"></div>
+        <div class="blob blob-red"></div>
+    </div>
+
+    <div class="card-perspective-wrapper" id="accessibleCard" role="button" tabindex="0" aria-label="Premium Product Card Showcase. Focus or Hover to flip for extra info.">
+        <div class="card-inner-engine" id="cardEngine">
+            
+            <div class="card-face card-front">
+                <div class="badge-row">
+                    <span class="premium-badge">
+                        <span class="badge-pulse-dot"></span>
+                        Live Ecosystem
+                    </span>
+                </div>
+                
+                <div class="content-block">
+                    <h2 class="card-title">Glassmorphic<br>Card Core</h2>
+                    <p class="card-description">A high-fidelity production component designed with native hardware acceleration, deep spatial depth mapping, and premium responsive layout parameters.</p>
+                </div>
+                
+                <footer class="card-footer">
+                    <div class="meta-info">
+                        <span class="meta-label">Tier Engine</span>
+                        <span class="meta-value">Enterprise v4</span>
+                    </div>
+                    <button class="action-trigger" tabindex="-1">Initialize</button>
+                </footer>
+            </div>
+
+            <div class="card-face card-back">
+                <div class="card-back-mask">
+                    <div class="interaction-core">
+                        <div class="icon-circle">
+                            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+                            </svg>
+                        </div>
+                        <span class="interaction-text">Hover Me</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const cardWrapper = document.getElementById('accessibleCard');
+        const cardEngine = document.getElementById('cardEngine');
+
+        // Optimizes runtime rendering calculations via explicit layer promotion hint boundaries
+        cardWrapper.addEventListener('mouseenter', () => {
+            cardEngine.style.willChange = 'transform';
+        });
+
+        cardWrapper.addEventListener('mouseleave', () => {
+            cardEngine.style.willChange = 'auto';
+        });
+
+        // Key Down Event Framework to handle uniform keyboard device flipping parity
+        cardWrapper.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault(); 
+                cardEngine.classList.toggle('is-flipped');
+            }
+        });
+    </script>
+</body>
+</html>
